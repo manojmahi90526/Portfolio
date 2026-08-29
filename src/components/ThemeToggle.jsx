@@ -2,28 +2,70 @@ import { useState, useEffect } from 'react'
 
 const ThemeToggle = () => {
   const [dark, setDark] = useState(() => {
-    const stored = localStorage.getItem('theme')
-    if (stored) return stored === 'dark'
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
+    try {
+      const stored = localStorage.getItem('theme')
+      if (stored === 'dark') return true
+      if (stored === 'light') return false
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+    } catch {
+      return false
+    }
   })
 
   useEffect(() => {
     const root = document.documentElement
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+
     if (dark) {
       root.setAttribute('data-theme', 'dark')
-      localStorage.setItem('theme', 'dark')
+      if (metaThemeColor) metaThemeColor.setAttribute('content', '#0f0f1a')
+      try {
+        localStorage.setItem('theme', 'dark')
+      } catch (e) {
+        // Ignore localStorage restrictions
+      }
     } else {
-      root.removeAttribute('data-theme')
-      localStorage.setItem('theme', 'light')
+      root.setAttribute('data-theme', 'light')
+      if (metaThemeColor) metaThemeColor.setAttribute('content', '#ffffff')
+      try {
+        localStorage.setItem('theme', 'light')
+      } catch (e) {
+        // Ignore localStorage restrictions
+      }
     }
   }, [dark])
 
+  // Listen to OS-level preference changes if user hasn't explicitly chosen a theme
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = (e) => {
+      try {
+        const stored = localStorage.getItem('theme')
+        if (!stored) {
+          setDark(e.matches)
+        }
+      } catch (err) {
+        // ignore
+      }
+    }
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleChange)
+      return () => mediaQuery.removeEventListener('change', handleChange)
+    } else if (mediaQuery.addListener) {
+      mediaQuery.addListener(handleChange)
+      return () => mediaQuery.removeListener(handleChange)
+    }
+  }, [])
+
   return (
     <button
+      type="button"
       className="theme-toggle"
       onClick={() => setDark(prev => !prev)}
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={dark ? 'Light Mode' : 'Dark Mode'}
+      title={dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
     >
       <svg
         viewBox="0 0 24 24"
@@ -34,6 +76,7 @@ const ThemeToggle = () => {
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
+        aria-hidden="true"
       >
         {dark ? (
           <>
@@ -51,9 +94,11 @@ const ThemeToggle = () => {
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
         )}
       </svg>
+      <span className="theme-toggle__label">{dark ? 'LIGHT' : 'DARK'}</span>
     </button>
   )
 }
 
 export default ThemeToggle
+
 

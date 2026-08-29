@@ -984,13 +984,15 @@ section {
     height: 36px;
   }
   .theme-toggle {
-    bottom: 16px;
-    left: 16px;
-    padding: 8px 12px;
+    bottom: 20px;
+    left: 20px;
+    padding: 10px 16px;
+    min-height: 44px;
+    box-shadow: var(--shadow-lg);
   }
   .theme-toggle svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
   }
   .internship-card {
     max-width: 100%;
@@ -1552,7 +1554,7 @@ section {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
+  padding: 10px 18px;
   border-radius: 30px;
   border: 1px solid var(--border);
   background: var(--bg-card);
@@ -1562,6 +1564,10 @@ section {
   transition: var(--transition);
   box-shadow: var(--shadow-md);
   cursor: pointer !important;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .theme-toggle:hover {
@@ -1571,9 +1577,14 @@ section {
   color: var(--primary);
 }
 
+.theme-toggle:active {
+  transform: translateY(0) scale(0.96);
+}
+
 .theme-toggle__label {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.05em;
 }
+
 
