@@ -18,10 +18,10 @@ const ThemeToggle = () => {
 
     if (dark) {
       root.setAttribute('data-theme', 'dark')
-      if (metaThemeColor) metaThemeColor.setAttribute('content', '#0f0f1a')
+      if (metaThemeColor) metaThemeColor.setAttribute('content', '#090a16')
       try {
         localStorage.setItem('theme', 'dark')
-      } catch (e) {
+      } catch {
         // Ignore localStorage restrictions
       }
     } else {
@@ -29,7 +29,7 @@ const ThemeToggle = () => {
       if (metaThemeColor) metaThemeColor.setAttribute('content', '#ffffff')
       try {
         localStorage.setItem('theme', 'light')
-      } catch (e) {
+      } catch {
         // Ignore localStorage restrictions
       }
     }
@@ -45,7 +45,7 @@ const ThemeToggle = () => {
         if (!stored) {
           setDark(e.matches)
         }
-      } catch (err) {
+      } catch {
         // ignore
       }
     }
